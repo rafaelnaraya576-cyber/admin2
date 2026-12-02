@@ -1,0 +1,224 @@
+-- File: spider_admin_bypass.lua
+-- Executor: Synapse X / Script-Ware
+-- Game: Spider Arms / Pet game (dari source AdminClient)
+
+local RS = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local LP = Players.LocalPlayer
+
+-- =====================
+-- STEP 1: spoof Admin attribute
+-- gate: LocalPlayer:GetAttribute("Admin") == true
+-- =====================
+LP:SetAttribute("Admin", true)
+print("[Falz] Admin attribute spoofed")
+
+-- =====================
+-- STEP 2: grab remote
+-- path: RS.SpiderArms.Admin (RemoteEvent)
+-- =====================
+local AdminRemote
+local ok, err = pcall(function()
+    AdminRemote = RS:WaitForChild("SpiderArms", 5)
+        :WaitForChild("Admin", 5)
+end)
+
+if not ok or not AdminRemote then
+    warn("[Falz] Remote not found: " .. tostring(err))
+    return
+end
+print("[Falz] Admin remote found: " .. AdminRemote:GetFullName())
+
+-- =====================
+-- STEP 3: fire command
+-- =====================
+local function Send(...)
+    local ok2, err2 = pcall(function()
+        AdminRemote:FireServer(...)
+    end)
+    if ok2 then
+        print("[Falz] Sent: " .. tostring((...)))
+    else
+        warn("[Falz] Failed: " .. tostring(err2))
+    end
+end
+
+-- =====================
+-- GUI
+-- =====================
+pcall(function()
+    if game.CoreGui:FindFirstChild("FalzSpiderGUI") then
+        game.CoreGui.FalzSpiderGUI:Destroy()
+    end
+end)
+
+local gui = Instance.new("ScreenGui", game.CoreGui)
+gui.Name = "FalzSpiderGUI"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 999
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0, 360, 0, 500)
+main.Position = UDim2.new(0.5, -180, 0.5, -250)
+main.BackgroundColor3 = Color3.fromRGB(24, 30, 62)
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 12)
+local ms = Instance.new("UIStroke", main)
+ms.Color = Color3.fromRGB(92, 60, 214)
+ms.Thickness = 2
+
+-- header
+local hdr = Instance.new("Frame", main)
+hdr.Size = UDim2.new(1, 0, 0, 38)
+hdr.BackgroundColor3 = Color3.fromRGB(92, 60, 214)
+hdr.BorderSizePixel = 0
+Instance.new("UICorner", hdr).CornerRadius = UDim.new(0, 12)
+local hfix = Instance.new("Frame", hdr)
+hfix.Size = UDim2.new(1, 0, 0.5, 0)
+hfix.Position = UDim2.new(0, 0, 0.5, 0)
+hfix.BackgroundColor3 = Color3.fromRGB(92, 60, 214)
+hfix.BorderSizePixel = 0
+
+local htitle = Instance.new("TextLabel", hdr)
+htitle.Size = UDim2.new(1, -44, 1, 0)
+htitle.Position = UDim2.new(0, 14, 0, 0)
+htitle.BackgroundTransparency = 1
+htitle.Text = "ADMIN PANEL"
+htitle.TextColor3 = Color3.new(1,1,1)
+htitle.TextSize = 16
+htitle.Font = Enum.Font.FredokaOne
+htitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local xbtn = Instance.new("TextButton", hdr)
+xbtn.Size = UDim2.new(0, 28, 0, 28)
+xbtn.Position = UDim2.new(1, -34, 0.5, -14)
+xbtn.BackgroundColor3 = Color3.fromRGB(222, 32, 52)
+xbtn.Text = "X"
+xbtn.TextColor3 = Color3.new(1,1,1)
+xbtn.TextSize = 13
+xbtn.Font = Enum.Font.FredokaOne
+xbtn.BorderSizePixel = 0
+Instance.new("UICorner", xbtn).CornerRadius = UDim.new(0, 6)
+xbtn.Activated:Connect(function() main.Visible = false end)
+
+-- status
+local statusLbl = Instance.new("TextLabel", main)
+statusLbl.Size = UDim2.new(1, -12, 0, 20)
+statusLbl.Position = UDim2.new(0, 6, 0, 44)
+statusLbl.BackgroundTransparency = 1
+statusLbl.Text = "ready"
+statusLbl.TextColor3 = Color3.fromRGB(160, 176, 236)
+statusLbl.TextSize = 11
+statusLbl.Font = Enum.Font.Gotham
+statusLbl.TextXAlignment = Enum.TextXAlignment.Left
+
+-- command grid
+local scroll = Instance.new("ScrollingFrame", main)
+scroll.Size = UDim2.new(1, -12, 1, -72)
+scroll.Position = UDim2.new(0, 6, 0, 68)
+scroll.BackgroundTransparency = 1
+scroll.ScrollBarThickness = 4
+scroll.ScrollBarImageColor3 = Color3.fromRGB(92, 60, 214)
+scroll.BorderSizePixel = 0
+scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+scroll.CanvasSize = UDim2.new(0,0,0,0)
+
+local grid = Instance.new("UIGridLayout", scroll)
+grid.CellSize = UDim2.new(0.5, -5, 0, 34)
+grid.CellPadding = UDim2.new(0, 5, 0, 5)
+grid.SortOrder = Enum.SortOrder.LayoutOrder
+local gpad = Instance.new("UIPadding", scroll)
+gpad.PaddingLeft = UDim.new(0, 2)
+gpad.PaddingRight = UDim.new(0, 2)
+gpad.PaddingTop = UDim.new(0, 4)
+
+local CMDS = {
+    -- Money
+    { "💰 +100K",          function() Send("Money", 100000)         end, Color3.fromRGB(66, 180, 30)  },
+    { "💰 +10M",           function() Send("Money", 10000000)       end, Color3.fromRGB(66, 180, 30)  },
+    { "💰 +1B",            function() Send("Money", 1000000000)     end, Color3.fromRGB(66, 180, 30)  },
+    { "💰 +100B",          function() Send("Money", 100000000000)   end, Color3.fromRGB(66, 180, 30)  },
+    { "💰 +10T",           function() Send("Money", 10000000000000) end, Color3.fromRGB(66, 180, 30)  },
+    { "💰 Set 0",          function() Send("Money", 0)              end, Color3.fromRGB(222, 32, 52)  },
+    -- Strength
+    { "⚡ +1K STR",        function() Send("Strength", 1000)         end, Color3.fromRGB(44, 112, 236) },
+    { "⚡ +100K STR",      function() Send("Strength", 100000)       end, Color3.fromRGB(44, 112, 236) },
+    { "⚡ +10M STR",       function() Send("Strength", 10000000)     end, Color3.fromRGB(44, 112, 236) },
+    { "⚡ +1B STR",        function() Send("Strength", 1000000000)   end, Color3.fromRGB(44, 112, 236) },
+    -- Arms
+    { "🕷 Arms Auto",      function() Send("Arms", 0)               end, Color3.fromRGB(82, 60, 160)  },
+    { "🕷 Arms 8",         function() Send("Arms", 8)               end, Color3.fromRGB(82, 60, 160)  },
+    -- Eggs & Pets
+    { "🥚 Pet to hotbar",  function() Send("Pet", 1, 1, "None", 1)  end, Color3.fromRGB(255, 150, 12) },
+    { "🥚 Egg to pen",     function() Send("PenEgg", 1, 1, "None", 1) end, Color3.fromRGB(255, 150, 12) },
+    { "🥚 Fresh egg",      function() Send("Born", 1, 1, "None", 1) end, Color3.fromRGB(255, 216, 74) },
+    { "🥚 Ready all",      function() Send("ReadyAll")              end, Color3.fromRGB(255, 150, 12) },
+    { "🥚 Hatch all",      function()
+        RS.PetGame.Remotes.Action:FireServer("HatchAll")
+    end, Color3.fromRGB(255, 150, 12) },
+    -- Smash
+    { "💥 Smash now",      function() Send("QuickSmash", 1, 1)      end, Color3.fromRGB(255, 216, 74) },
+    { "💥 1 egg on arms",  function() Send("ArmEgg", 1, 1, 1)       end, Color3.fromRGB(66, 180, 30)  },
+    { "💥 Fill arms",      function() Send("ArmEgg", 1, 1, 8)       end, Color3.fromRGB(66, 180, 30)  },
+    { "💥 Pull lever",     function() Send("Lever")                 end, Color3.fromRGB(82, 92, 130)  },
+    -- Upgrade
+    { "⬆ Puncher +1",     function() Send("Upgrade", "Puncher")    end, Color3.fromRGB(66, 180, 30)  },
+    { "⬆ Smasher +1",     function() Send("Upgrade", "Smasher")    end, Color3.fromRGB(66, 180, 30)  },
+    { "⬆ Pen +1",         function() Send("Upgrade", "Pen")        end, Color3.fromRGB(66, 180, 30)  },
+    { "⬆ Max all",        function() Send("Upgrade", "Max")        end, Color3.fromRGB(255, 216, 74) },
+    { "🔴 Reset base",    function() Send("Upgrade", "Reset")      end, Color3.fromRGB(222, 32, 52)  },
+    -- World
+    { "🌙 Night",         function() Send("Night")                 end, Color3.fromRGB(82, 92, 130)  },
+    { "🏠 Go Home",       function() Send("Goto", 0)               end, Color3.fromRGB(255, 216, 74) },
+    { "🐉 Wake creature", function() Send("WakeNear")              end, Color3.fromRGB(222, 32, 52)  },
+    { "😴 Calm all",      function() Send("Calm")                  end, Color3.fromRGB(82, 92, 130)  },
+}
+
+for i, entry in ipairs(CMDS) do
+    local btn = Instance.new("TextButton", scroll)
+    btn.LayoutOrder = i
+    btn.BackgroundColor3 = entry[3]
+    btn.Text = entry[1]
+    btn.TextColor3 = Color3.new(1,1,1)
+    btn.TextSize = 11
+    btn.Font = Enum.Font.GothamMedium
+    btn.TextWrapped = true
+    btn.BorderSizePixel = 0
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 7)
+
+    btn.Activated:Connect(function()
+        btn.BackgroundTransparency = 0.4
+        statusLbl.Text = "sent: " .. entry[1]
+        statusLbl.TextColor3 = Color3.fromRGB(178, 255, 96)
+        entry[2]()
+        task.wait(0.2)
+        btn.BackgroundTransparency = 0
+    end)
+end
+
+-- toggle
+local toggleBtn = Instance.new("TextButton", gui)
+toggleBtn.Size = UDim2.new(0, 44, 0, 44)
+toggleBtn.Position = UDim2.new(0, 10, 0.5, -22)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(92, 60, 214)
+toggleBtn.Text = "🕷"
+toggleBtn.TextSize = 20
+toggleBtn.Font = Enum.Font.GothamMedium
+toggleBtn.TextColor3 = Color3.new(1,1,1)
+toggleBtn.BorderSizePixel = 0
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(1, 0)
+toggleBtn.Activated:Connect(function()
+    main.Visible = not main.Visible
+end)
+
+-- keep attribute spoofed
+LP:GetAttributeChangedSignal("Admin"):Connect(function()
+    if LP:GetAttribute("Admin") ~= true then
+        LP:SetAttribute("Admin", true)
+    end
+end)
+
+print("[Falz] Spider Admin bypass loaded")
+print("[Falz] Admin attribute: " .. tostring(LP:GetAttribute("Admin")))
